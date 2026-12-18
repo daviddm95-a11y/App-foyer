@@ -10,7 +10,7 @@ Vous avez besoin : d'un ordinateur (plus confortable) ou d'un téléphone, et d'
 
 L'application est en ligne à l'adresse :
 
-**https://daviddm95-a11y.github.io/foyer/**
+**https://daviddm95-a11y.github.io/App-foyer/**
 
 Vous pouvez déjà l'essayer avec « Essayer sur cet appareil seulement ». Pour la partager avec la famille, continuez.
 
@@ -39,7 +39,7 @@ Par défaut, chaque nouveau compte doit cliquer sur un lien reçu par e-mail, et
 
 1. Menu de gauche : **Authentication**, puis **Sign In / Providers** (ou **Providers**).
 2. Ouvrez **Email** et **désactivez « Confirm email »**. Enregistrez (**Save**).
-3. Toujours dans **Authentication**, ouvrez **URL Configuration** et mettez dans **Site URL** : `https://daviddm95-a11y.github.io/foyer/`. Enregistrez.
+3. Toujours dans **Authentication**, ouvrez **URL Configuration** et mettez dans **Site URL** : `https://daviddm95-a11y.github.io/App-foyer/`. Enregistrez.
 
 ## Étape 5 : relier l'application au serveur
 
