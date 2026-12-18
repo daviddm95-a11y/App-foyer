@@ -13,8 +13,14 @@ import Calendar from './pages/Calendar';
 import Meals from './pages/Meals';
 import Recipes from './pages/Recipes';
 import Budget from './pages/Budget';
-import More from './pages/More';
 import Settings from './pages/Settings';
+import ModulesPage from './pages/Modules';
+import MonthBudget from './pages/Money';
+import Frigo from './pages/Frigo';
+import { Bins, Messages, Notes, Routines } from './pages/Daily';
+import { Baby, Birthdays } from './pages/Family';
+import CollectionPage from './modules/Collection';
+import { moduleById } from './modules/registry';
 
 type Phase = { k: 'boot' } | { k: 'welcome' } | { k: 'cloud'; joinCode?: string } | { k: 'ready' };
 
@@ -105,10 +111,9 @@ export default function App() {
 const NAV = [
   ['/', '🏠', 'Accueil'],
   ['/courses', '🛒', 'Courses'],
-  ['/taches', '✅', 'Tâches'],
   ['/agenda', '📅', 'Agenda'],
-  ['/repas', '🍽', 'Repas'],
-  ['/plus', '☰', 'Plus'],
+  ['/taches', '✅', 'Tâches'],
+  ['/modules', '🧩', 'Modules'],
 ] as const;
 
 function Shell({ onSwitchToCloud }: { onSwitchToCloud: () => void }) {
@@ -117,35 +122,65 @@ function Shell({ onSwitchToCloud }: { onSwitchToCloud: () => void }) {
     window.scrollTo(0, 0);
   }, [path]);
   let page;
-  switch (path) {
-    case '/courses':
-      page = <Shopping />;
-      break;
-    case '/taches':
-      page = <Tasks />;
-      break;
-    case '/agenda':
-      page = <Calendar />;
-      break;
-    case '/repas':
-      page = <Meals />;
-      break;
-    case '/recettes':
-      page = <Recipes />;
-      break;
-    case '/depenses':
-      page = <Budget />;
-      break;
-    case '/famille':
-      page = <Settings onSwitchToCloud={onSwitchToCloud} />;
-      break;
-    case '/plus':
-      page = <More />;
-      break;
-    default:
-      page = <Home />;
-  }
-  const active = ['/recettes', '/depenses', '/famille'].includes(path) ? '/plus' : NAV.some(([p]) => p === path) ? path : '/';
+  if (path.startsWith('/m/')) {
+    const mod = moduleById(path.slice(3));
+    page = mod?.collection ? <CollectionPage key={mod.id} mod={mod} /> : <Home />;
+  } else
+    switch (path) {
+      case '/courses':
+        page = <Shopping />;
+        break;
+      case '/taches':
+        page = <Tasks />;
+        break;
+      case '/routines':
+        page = <Routines />;
+        break;
+      case '/agenda':
+        page = <Calendar />;
+        break;
+      case '/repas':
+        page = <Meals />;
+        break;
+      case '/recettes':
+        page = <Recipes />;
+        break;
+      case '/frigo':
+        page = <Frigo />;
+        break;
+      case '/notes':
+        page = <Notes />;
+        break;
+      case '/poubelles':
+        page = <Bins />;
+        break;
+      case '/messages':
+        page = <Messages />;
+        break;
+      case '/anniversaires':
+        page = <Birthdays />;
+        break;
+      case '/bebe':
+        page = <Baby />;
+        break;
+      case '/budget':
+        page = <MonthBudget />;
+        break;
+      case '/ardoise':
+      case '/depenses':
+        page = <Budget />;
+        break;
+      case '/famille':
+        page = <Settings onSwitchToCloud={onSwitchToCloud} />;
+        break;
+      case '/modules':
+      case '/plus':
+        page = <ModulesPage />;
+        break;
+      default:
+        page = <Home />;
+    }
+  const active = NAV.some(([p]) => p === path) ? path : path === '/' || path === '' ? '/' : path === '/routines' ? '/taches' : '/modules';
   return (
     <>
       <main className="app">

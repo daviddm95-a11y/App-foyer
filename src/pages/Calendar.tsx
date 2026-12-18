@@ -5,6 +5,11 @@ import { entriesForDay, monthGrid, toICS, download } from '../lib/agenda';
 import { addMonths, formatLong, fromISO, JOURS_COURTS, monthName, today } from '../lib/dates';
 import { Empty, Field, MemberPicker, PageHead, Sheet, showToast } from '../components/ui';
 import { completeTask } from './Tasks';
+import type { Bin, Entry, Food, LogEntry } from '../lib/types';
+import { holidayOn } from '../lib/holidays';
+import { collectUpcoming } from '../lib/upcoming';
+import { useEnabledModules } from '../lib/modules';
+import { go } from '../lib/router';
 
 export default function Calendar() {
   const events = useRecords<CalEvent>('event');
@@ -20,6 +25,14 @@ export default function Calendar() {
   const t = today();
 
   const dayEntries = entriesForDay(sel, data);
+  const entries = useRecords<Entry>('entry');
+  const logs = useRecords<LogEntry>('log');
+  const foods = useRecords<Food>('food');
+  const bins = useRecords<Bin>('bin');
+  const enabled = new Set(useEnabledModules());
+  const memberIds = new Set(members.map((m) => m.id));
+  const extras = collectUpcoming({ entries, logs, foods, bins, members }, sel, 0, enabled).filter((u) => u.date === sel && !(u.key.endsWith(':bd') && memberIds.has(u.key.split(':')[0])));
+  const holiday = holidayOn(sel);
 
   return (
     <div>
@@ -56,7 +69,7 @@ export default function Calendar() {
             const e = entriesForDay(d, data, { tasks: false });
             const dots = e.flatMap((x) => (x.colors.length ? x.colors : ['var(--muted)'])).slice(0, 4);
             return (
-              <button key={d} className={[fromISO(d).getMonth() !== c.getMonth() ? 'out' : '', d === t ? 'today' : '', d === sel ? 'sel' : ''].join(' ')} onClick={() => setSel(d)} aria-label={formatLong(d)}>
+              <button key={d} className={[fromISO(d).getMonth() !== c.getMonth() ? 'out' : '', d === t ? 'today' : '', d === sel ? 'sel' : '', holidayOn(d) ? 'holiday' : ''].join(' ')} onClick={() => setSel(d)} aria-label={formatLong(d) + (holidayOn(d) ? `, ${holidayOn(d)}` : '')}>
                 {fromISO(d).getDate()}
                 <span className="dots">
                   {dots.map((col, i) => (
@@ -70,8 +83,25 @@ export default function Calendar() {
       </div>
 
       <h2 style={{ textTransform: 'capitalize' }}>{formatLong(sel)}</h2>
+      {holiday && <div className="banner">🇫🇷 {holiday} (jour férié)</div>}
+      {extras.length > 0 && (
+        <div className="card" style={{ marginBottom: 10 }}>
+          <ul className="list">
+            {extras.map((u) => (
+              <li key={u.key} className="row tap" onClick={() => go(u.route)}>
+                <span>{u.emoji}</span>
+                <div className="grow">
+                  <div className="title">{u.title}</div>
+                  {u.sub && <div className="sub">{u.sub}</div>}
+                </div>
+                <span className="muted">›</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {dayEntries.length === 0 ? (
-        <Empty>Rien de prévu.</Empty>
+        extras.length || holiday ? null : <Empty>Rien de prévu.</Empty>
       ) : (
         <div className="card">
           <ul className="list">

@@ -21,7 +21,7 @@ export default function Budget() {
 
   return (
     <div>
-      <PageHead title="Dépenses" />
+      <PageHead title="🧾 Dépenses et ardoise" />
       <div className="inline" style={{ marginBottom: 10 }}>
         <button className="icon-btn" onClick={() => setMonth(addMonths(month + '-01', -1).slice(0, 7))} aria-label="Mois précédent">
           ‹
@@ -88,6 +88,7 @@ export default function Budget() {
                   <div className="title">{e.data.label}</div>
                   <div className="sub">
                     {formatShort(e.data.date)} · {e.data.category}
+                    {e.data.ardoise === false ? ' · hors ardoise' : ''}
                   </div>
                 </div>
                 <b>{euros(Math.round(e.data.amount * 100))}</b>
@@ -110,10 +111,11 @@ function EditExpense({ id, members, onClose }: { id: string | null; members: { i
   const [d, setD] = useState<Expense>(existing?.data ?? { label: '', amount: 0, date: today(), category: 'Courses', split: members.map((m) => m.id), paidBy: members[0]?.id });
   const [amount, setAmount] = useState(existing ? String(existing.data.amount).replace('.', ',') : '');
   const value = Number(amount.replace(',', '.').replace(/\s/g, ''));
-  const ok = d.label.trim() && value > 0;
+  const sharesOk = !d.shares || Math.abs(Object.values(d.shares).reduce((a, x) => a + x, 0) - value) < 0.01;
+  const ok = d.label.trim() && value > 0 && sharesOk;
   const save = () => {
     if (!ok) return;
-    const data = { ...d, label: d.label.trim(), amount: Math.round(value * 100) / 100 };
+    const data = { ...d, label: d.label.trim(), amount: Math.round(value * 100) / 100, shares: d.split.length > 1 ? d.shares && Object.fromEntries(d.split.map((m) => [m, d.shares![m] ?? 0])) : undefined };
     if (existing) s.update<Expense>(existing.id, () => data);
     else s.add<Expense>('expense', data);
     onClose();
@@ -164,8 +166,42 @@ function EditExpense({ id, members, onClose }: { id: string | null; members: { i
         <MemberPicker value={d.paidBy ? [d.paidBy] : []} onChange={(v) => setD({ ...d, paidBy: v[0] })} />
       </Field>
       <Field group label="Partagé entre (pour « qui doit quoi »)">
-        <MemberPicker multiple value={d.split} onChange={(v) => setD({ ...d, split: v })} />
+        <MemberPicker multiple value={d.split} onChange={(v) => setD({ ...d, split: v, ardoise: v.length ? undefined : false })} />
       </Field>
+      {d.split.length > 1 && (
+        <Field group label="Répartition">
+          <div className="chips" style={{ marginBottom: 8 }}>
+            <button type="button" className={'chip' + (!d.shares ? ' on' : '')} onClick={() => setD({ ...d, shares: undefined })}>
+              À parts égales
+            </button>
+            <button
+              type="button"
+              className={'chip' + (d.shares ? ' on' : '')}
+              onClick={() => setD({ ...d, shares: Object.fromEntries(d.split.map((m) => [m, Math.round((value / d.split.length) * 100) / 100 || 0])) })}
+            >
+              Montants différents
+            </button>
+          </div>
+          {d.shares &&
+            d.split.map((id) => (
+              <div key={id} className="inline" style={{ marginBottom: 6 }}>
+                <span>{members.find((m) => m.id === id)?.data.name}</span>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  aria-label="Part"
+                  value={String(d.shares![id] ?? 0).replace('.', ',')}
+                  onChange={(e) => setD({ ...d, shares: { ...d.shares!, [id]: Number(e.target.value.replace(',', '.')) || 0 } })}
+                />
+              </div>
+            ))}
+          {d.shares && Math.abs(Object.values(d.shares).reduce((a, x) => a + x, 0) - value) > 0.009 && (
+            <p className="small" style={{ color: 'var(--danger)' }}>
+              Le total des parts ({Object.values(d.shares).reduce((a, x) => a + x, 0).toFixed(2).replace('.', ',')} €) ne correspond pas au montant.
+            </p>
+          )}
+        </Field>
+      )}
     </Sheet>
   );
 }

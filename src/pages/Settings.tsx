@@ -8,6 +8,8 @@ import { download } from '../lib/agenda';
 import { ageOn } from '../lib/recurrence';
 import { today } from '../lib/dates';
 import { Avatar, COLORS, Field, PageHead, Sheet, showToast, useMembers } from '../components/ui';
+import { setMe, useMe } from '../lib/me';
+import { ManageModules } from './Modules';
 
 export function SyncBadge() {
   const { status, error } = useSyncStatus();
@@ -23,6 +25,8 @@ export function SyncBadge() {
 export default function Settings({ onSwitchToCloud }: { onSwitchToCloud: () => void }) {
   const members = useMembers();
   const [edit, setEdit] = useState<string | 'new' | null>(null);
+  const me = useMe();
+  const [manage, setManage] = useState(false);
   const mode = getMode();
   const s = useStore();
 
@@ -70,6 +74,26 @@ export default function Settings({ onSwitchToCloud }: { onSwitchToCloud: () => v
         </ul>
       </div>
       <p className="small muted">Les membres servent à attribuer tâches et événements. Les enfants n'ont pas besoin de compte.</p>
+
+      {members.length > 0 && (
+        <>
+          <h2>Sur ce téléphone, je suis…</h2>
+          <div className="chips">
+            {members.map((m) => (
+              <button key={m.id} className={'chip' + (me === m.id ? ' on' : '')} onClick={() => setMe(me === m.id ? null : m.id)}>
+                <Avatar m={m} size={20} /> {m.data.name}
+              </button>
+            ))}
+          </div>
+          <p className="small muted">Sert à « Mes tâches », à signer vos messages et à savoir qui a fait quoi.</p>
+        </>
+      )}
+
+      <h2>Modules</h2>
+      <button className="btn block" onClick={() => setManage(true)}>
+        🧩 Choisir les modules affichés
+      </button>
+      {manage && <ManageModules onClose={() => setManage(false)} />}
 
       {mode?.type === 'cloud' ? <CloudInfo householdId={mode.householdId} /> : <LocalInfo onSwitch={onSwitchToCloud} />}
 

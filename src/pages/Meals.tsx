@@ -7,6 +7,9 @@ import { Empty, Field, PageHead, Sheet, showToast } from '../components/ui';
 import { addItemsToList, DEFAULT_LIST_ID } from './Shopping';
 import { RecipeView } from './Recipes';
 
+export const ALL_SLOTS: MealSlot[] = ['matin', 'midi', 'gouter', 'soir'];
+export const SLOT_LABEL: Record<MealSlot, string> = { matin: 'Matin', midi: 'Midi', gouter: 'Goûter', soir: 'Soir' };
+
 export default function Meals() {
   const s = useStore();
   const meals = useRecords<Meal>('meal');
@@ -15,6 +18,19 @@ export default function Meals() {
   const [slot, setSlot] = useState<{ date: string; slot: MealSlot } | null>(null);
   const [view, setView] = useState<string | null>(null);
   const days = Array.from({ length: 7 }, (_, i) => addDays(week, i));
+  const [slots, setSlots] = useState<MealSlot[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('foyer:repas') ?? '') as MealSlot[];
+    } catch {
+      return ['midi', 'soir'];
+    }
+  });
+  const toggleSlot = (sl: MealSlot) => {
+    const next = ALL_SLOTS.filter((x) => (x === sl ? !slots.includes(x) : slots.includes(x)));
+    if (!next.length) return;
+    setSlots(next);
+    localStorage.setItem('foyer:repas', JSON.stringify(next));
+  };
   const t = today();
 
   const mealAt = (date: string, sl: MealSlot) => meals.find((m) => m.data.date === date && m.data.slot === sl);
@@ -51,18 +67,25 @@ export default function Meals() {
           ›
         </button>
       </div>
+      <div className="chips" style={{ marginBottom: 10 }}>
+        {ALL_SLOTS.map((sl) => (
+          <button key={sl} className={'chip' + (slots.includes(sl) ? ' on' : '')} onClick={() => toggleSlot(sl)}>
+            {SLOT_LABEL[sl]}
+          </button>
+        ))}
+      </div>
       <div className="card">
         {days.map((d) => (
-          <div key={d} className={'meal-day' + (d === t ? ' today' : '')}>
+          <div key={d} className={'meal-day' + (d === t ? ' today' : '')} style={{ gridTemplateColumns: `${slots.length > 2 ? 58 : 74}px repeat(${slots.length}, 1fr)` }}>
             <div className="day">
               <b>{dayName(d)}</b>
               <span className="muted">{formatShort(d)}</span>
             </div>
-            {(['midi', 'soir'] as MealSlot[]).map((sl) => {
+            {slots.map((sl) => {
               const m = mealAt(d, sl);
               return (
                 <button key={sl} className={'slot' + (m ? ' filled' : '')} onClick={() => setSlot({ date: d, slot: sl })}>
-                  <span className="lbl">{sl}</span>
+                  <span className="lbl">{SLOT_LABEL[sl]}</span>
                   {label(m) ?? <span className="muted">+</span>}
                 </button>
               );

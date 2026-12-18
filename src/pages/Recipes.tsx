@@ -196,9 +196,9 @@ function PlanRecipe({ recipeId, servings, onClose }: { recipeId: string; serving
         <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
       </Field>
       <div className="chips">
-        {(['midi', 'soir'] as MealSlot[]).map((x) => (
+        {(['matin', 'midi', 'gouter', 'soir'] as MealSlot[]).map((x) => (
           <button key={x} className={'chip' + (slot === x ? ' on' : '')} onClick={() => setSlot(x)}>
-            {x === 'midi' ? 'Midi' : 'Soir'}
+            {{ matin: 'Matin', midi: 'Midi', gouter: 'Goûter', soir: 'Soir' }[x]}
           </button>
         ))}
       </div>
