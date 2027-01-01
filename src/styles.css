@@ -209,7 +209,7 @@ code { background: var(--accent-soft); padding: 1px 5px; border-radius: 6px; fon
 .switch.on::after { left: 21px; }
 
 .countdown { color: #fff; border-radius: 16px; padding: 14px; margin-bottom: 12px; display: flex; align-items: baseline; gap: 10px; }
-.countdown b { font-size: 2rem; }
+.countdown b { font-size: 2rem; white-space: nowrap; }
 .stars { display: inline-flex; gap: 2px; }
 .stars button { border: 0; background: none; font-size: 1.5rem; color: var(--line); cursor: pointer; padding: 0 2px; }
 .stars button.on { color: #e0a82e; }
@@ -263,3 +263,8 @@ code { background: var(--accent-soft); padding: 1px 5px; border-radius: 6px; fon
 .bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 4px; }
 .bar span { display: block; height: 100%; border-radius: 4px; }
 h2.inline { display: flex; align-items: center; }
+
+/* Père Noël secret */
+.santa-ticket { text-align: center; padding: 12px 0; }
+.santa-gift { font-size: 4rem; line-height: 1.2; }
+.santa-name { font-size: 2.3rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; color: var(--accent); overflow-wrap: anywhere; }

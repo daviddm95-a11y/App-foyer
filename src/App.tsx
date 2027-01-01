@@ -19,6 +19,7 @@ import MonthBudget from './pages/Money';
 import Frigo from './pages/Frigo';
 import { Bins, Messages, Notes, Routines } from './pages/Daily';
 import { Baby, Birthdays } from './pages/Family';
+import SantaPage, { TicketPage } from './pages/Santa';
 import CollectionPage from './modules/Collection';
 import { moduleById } from './modules/registry';
 
@@ -37,6 +38,7 @@ function readInvite(): string | undefined {
 
 export default function App() {
   const [phase, setPhase] = useState<Phase>({ k: 'boot' });
+  const route = useRoute();
 
   useEffect(() => {
     const invite = readInvite();
@@ -86,6 +88,8 @@ export default function App() {
     setPhase({ k: 'ready' });
   };
 
+  // Lien personnel du Père Noël secret : lisible sans compte, avant tout choix de foyer.
+  if (route.path === '/tirage') return <TicketPage query={route.query} />;
   if (phase.k === 'boot') return null;
   if (phase.k === 'welcome')
     return (
@@ -159,6 +163,9 @@ function Shell({ onSwitchToCloud }: { onSwitchToCloud: () => void }) {
         break;
       case '/anniversaires':
         page = <Birthdays />;
+        break;
+      case '/pere-noel':
+        page = <SantaPage />;
         break;
       case '/bebe':
         page = <Baby />;
