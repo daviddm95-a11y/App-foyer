@@ -19,6 +19,7 @@ Application familiale de gestion du foyer : **courses, tâches, agenda, menu de 
 | Repas | Menu midi et soir de la semaine, recette ou texte libre, **ajout des ingrédients de la semaine aux courses** avec quantités additionnées |
 | Recettes | Ingrédients et étapes, recalcul selon le nombre de personnes, recherche par nom ou ingrédient, catégories, « coller une recette » depuis un site |
 | Dépenses | Total du mois par catégorie, « qui doit quoi » avec remboursements minimaux |
+| Père Noël secret | Tirage au sort avec exclusions (couples), budget, envies ; chacun reçoit un lien personnel, sans compte. Le résultat n'est pas synchronisé : il reste sur l'appareil de l'organisateur. À activer dans Modules |
 | Famille | Membres (prénom, couleur, date de naissance), lien d'invitation, sauvegarde et restauration en fichier |
 
 ## Architecture

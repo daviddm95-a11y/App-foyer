@@ -209,6 +209,7 @@ export const MODULES: ModuleDef[] = [
       ],
     },
   },
+  { id: 'pere-noel', name: 'Père Noël secret', emoji: '🎅', color: C.rouge, group: 'Famille', description: 'Tirage au sort des cadeaux, un lien secret par personne', route: '/pere-noel' },
   {
     id: 'animaux', name: 'Animaux', emoji: '🐾', color: C.brun, group: 'Famille', description: 'Carnet de santé, vaccins et rappels', route: '/m/animaux',
     collection: {

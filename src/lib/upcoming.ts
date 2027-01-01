@@ -45,6 +45,11 @@ export function collectUpcoming(
       }
       continue;
     }
+    if (e.data.module === 'pere-noel') {
+      const d = e.data.date;
+      if (on('pere-noel') && typeof d === 'string' && d >= ref && within(d)) out.push({ key: `${e.id}:noel`, date: d, emoji: '🎅', title: String(e.data.nom ?? ''), sub: e.data.drawId ? 'Père Noël secret' : 'Tirage à faire', route: `/pere-noel?id=${e.id}`, color: '#c0563f' });
+      continue;
+    }
     const mod = MODULES.find((m) => m.id === e.data.module);
     if (!mod?.collection || !on(mod.id)) continue;
     const title = String(e.data[mod.collection.title] ?? '');
